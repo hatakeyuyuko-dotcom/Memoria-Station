@@ -45,6 +45,12 @@ detective.new_game("hell")     # 噩梦
 
 五关难度递增，从独立的推理案件逐步展开为一个跨越全部关卡的长线叙事。
 
+## License
+
+Memoria Station is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE.md).
+
+Commercial use is not permitted without explicit written permission from the copyright holders.
+
 ---
 
 *Made with ❤️ by 雪雪 & 克克*
