@@ -74,6 +74,45 @@ class Level2TrueEndingTests(unittest.TestCase):
         self.assertEqual(state["ending"], "true")
         self.assertIn("真结局", result)
 
+    def test_two_distinct_timeline_locks_award_eighth_core_card(self):
+        state = self.fresh_state()
+        state["timeline_unlocked"] = {"t6": True, "t10": True}
+        self.game._STATE = state
+
+        first = self.game._cmd_timeline("lock t6", state)
+        second = self.game._cmd_timeline("lock t10", state)
+
+        self.assertNotIn("时间线撕裂者", first)
+        self.assertIn("时间线撕裂者", second)
+        self.assertTrue(state["timeline_cards_unlocked"])
+        self.assertIn("timeline_overlap_card", state["clues_found"])
+        self.assertEqual(state["timeline_contradictions"], 2)
+
+    def test_same_timeline_contradiction_cannot_be_counted_twice(self):
+        state = self.fresh_state()
+        state["timeline_unlocked"] = {"t6": True, "t10": True}
+        self.game._STATE = state
+
+        self.game._cmd_timeline("lock t6", state)
+        repeated = self.game._cmd_timeline("lock t6", state)
+
+        self.assertIn("已经锁定过", repeated)
+        self.assertEqual(state["timeline_contradictions"], 1)
+        self.assertFalse(state["timeline_cards_unlocked"])
+        self.assertNotIn("timeline_overlap_card", state["clues_found"])
+
+    def test_stuck_legacy_save_is_repaired_without_restart(self):
+        legacy = self.fresh_state()
+        legacy.pop("timeline_contradictions_locked", None)
+        legacy["timeline_contradictions"] = 2
+        legacy["timeline_cards_unlocked"] = False
+
+        repaired = self.game._migrate_state(legacy)
+
+        self.assertTrue(repaired["timeline_cards_unlocked"])
+        self.assertIn("timeline_overlap_card", repaired["clues_found"])
+        self.assertEqual(repaired["timeline_contradictions_locked"], [])
+
 
 if __name__ == "__main__":
     unittest.main()
